@@ -6,7 +6,7 @@ local Order = {"drill", "hack", "safe", "thermite", "keypad", "wires", "lockpick
                "hotwire", "lasers", "keyfiling", "tracker"}
 local GTA = {drill = true, hack = true, safe = true}
 local Levels = {easy = true, medium = true, hard = true}
-local Styles = {"default", "terminal", "glass"}
+local Styles = {"dps", "default", "terminal", "glass"} -- DPS Enhanced: the DPS Look is first
 local Results = {} -- [game] = {result = true / false / nil, ms, difficulty, style}
 local Settings = {difficulty = MG.Difficulty, style = MG.Style}
 local Busy = false
