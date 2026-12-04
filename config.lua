@@ -150,12 +150,22 @@ MG.Wires = {
     hard = {wires = 6, cuts = 4, time = 15},
 }
 
--- Set each pin by pressing space (or clicking) while the pick is in the pin's sweet spot.
--- zone: width of the sweet spot (0-1); speed: sweeps per second; lives: picks that can break
+-- DPS Enhanced: the lockpick has two modes.
+--
+-- deep = true    A real pin tumbler lock. Hold tension, find the one pin that binds, lift it to
+--                its line and let go. Lift the wrong pin, or lift the right one too far, and the
+--                strain climbs. Full strain snaps the pick. Letting go of tension drops every pin.
+--                zone: how close to its line a pin must be (a share of its travel, 0-1)
+--                lift: how fast a pin rises; strain: what an overset costs (1 = a whole pick)
+--                lives: picks that can snap
+-- deep = false   The original: press space (or click) while the marker is in each pin's sweet
+--                spot. zone: width of the sweet spot (0-1); speed: sweeps per second.
+--
+-- A script can pick the mode for one call: exports.dps_minigames:Lockpick({deep = false}).
 MG.Lockpick = {
-    easy = {pins = 3, zone = 0.18, speed = 0.7, lives = 3},
-    medium = {pins = 4, zone = 0.13, speed = 1.0, lives = 2},
-    hard = {pins = 5, zone = 0.09, speed = 1.4, lives = 1},
+    easy = {deep = true, pins = 3, zone = 0.20, lift = 0.75, strain = 0.26, speed = 0.7, lives = 3},
+    medium = {deep = true, pins = 4, zone = 0.14, lift = 0.9, strain = 0.34, speed = 1.0, lives = 2},
+    hard = {deep = true, pins = 6, zone = 0.09, lift = 1.1, strain = 0.45, speed = 1.4, lives = 1},
 }
 
 -- Clone a fingerprint, like the Casino heist's hack: pick the 4 pieces of the print shown, then check

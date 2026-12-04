@@ -212,6 +212,11 @@ kbd {
 .c-pick { stroke: #dfe3e7; stroke-width: 5; fill: none; stroke-linecap: round; }
 .c-tension { stroke: #9aa0a6; stroke-width: 7; fill: none; }
 .c-track { fill: #17181b; }
+/* the deep lockpick's own parts, in the original looks */
+.c-strain { fill: var(--gold); }
+.c-strain.high { fill: var(--bad); }
+.c-pin-gap { stroke: #17181b; stroke-width: 2; }
+.c-tension.held { stroke: #fff; }
 .c-zone { fill: var(--gold); opacity: 0.55; }
 .c-zone-edge { stroke: var(--gold); stroke-width: 2; }
 .c-marker { fill: #fff; }
@@ -516,6 +521,15 @@ canvas.car { display: block; width: 560px; height: auto; cursor: crosshair; filt
 .style-dps .c-zone { fill: #ff8a3d; opacity: 0.85; }
 .style-dps .c-zone-edge { stroke: #ffc24a; }
 .style-dps .c-marker { fill: #f2ead9; }
+
+/* The deep lockpick. Strain is a level: orange while it is safe, red when the pick is about
+   to snap. A pin that is set is lit cream, the look's focus. The wrench brightens while held. */
+.style-dps .c-strain { fill: url(#p-dps-fill); }
+.style-dps .c-strain.high { fill: #e5383b; }
+.style-dps .c-pin-gap { stroke: rgba(8, 16, 28, 0.9); stroke-width: 2; }
+.style-dps .stack.set .c-pin-brass, .style-dps .stack.set .c-pin-steel { fill: #f2ead9; }
+.style-dps .stack:not(.set) .c-pin-brass { fill: rgba(242, 234, 217, 0.7); }
+.style-dps .c-tension.held { stroke: #f2ead9; }
 
 /* A pad or a key that is lit: solid cream, the look's focus. */
 .style-dps .pad.lit .c-pad { fill: #f2ead9; }
