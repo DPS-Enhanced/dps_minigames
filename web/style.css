@@ -212,6 +212,9 @@ kbd {
 .c-pick { stroke: #dfe3e7; stroke-width: 5; fill: none; stroke-linecap: round; }
 .c-tension { stroke: #9aa0a6; stroke-width: 7; fill: none; }
 .c-track { fill: #17181b; }
+/* the hotwire's spark stage, in the original looks: the level that climbs as the engine cranks */
+.c-crank { fill: #fff; opacity: 0.9; }
+.spark-bar.cooling { opacity: 0.45; }
 /* the deep lockpick's own parts, in the original looks */
 .c-strain { fill: var(--gold); }
 .c-strain.high { fill: var(--bad); }
@@ -530,6 +533,11 @@ canvas.car { display: block; width: 560px; height: auto; cursor: crosshair; filt
 .style-dps .stack.set .c-pin-brass, .style-dps .stack.set .c-pin-steel { fill: #f2ead9; }
 .style-dps .stack:not(.set) .c-pin-brass { fill: rgba(242, 234, 217, 0.7); }
 .style-dps .c-tension.held { stroke: #f2ead9; }
+
+/* The hotwire's spark stage. The level that climbs is cream: it is where you are. The place
+   it has to stop is the orange level to aim for, as on the lock. */
+.style-dps .c-crank { fill: #f2ead9; opacity: 1; }
+.style-dps .hw-term.connected :is(.c-label, .c-label-dark) { fill: rgba(242, 234, 217, 0.16); }
 
 /* A pad or a key that is lit: solid cream, the look's focus. */
 .style-dps .pad.lit .c-pad { fill: #f2ead9; }
