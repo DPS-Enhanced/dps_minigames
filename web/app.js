@@ -227,7 +227,9 @@
     $('mg-status').textContent = '';
     $('mg-intro-title').textContent = t['title_' + data.game] || data.game;
     // DPS Enhanced: a game's deep mode has its own "how to play", when one is written.
-    const deepHow = data.opts && data.opts.deep ? t['howto_' + data.game + '_deep'] : null;
+    // The hotwire's deep mode is its spark stage, so turning the spark off turns this off too.
+    const isDeep = data.opts && (data.game === 'hotwire' ? data.opts.spark : data.opts.deep);
+    const deepHow = isDeep ? t['howto_' + data.game + '_deep'] : null;
     setText($('mg-intro-howto'), deepHow || t['howto_' + data.game] || '');
     setText($('mg-intro-start'), t.start);
     stopTimer();
@@ -966,18 +968,20 @@
     let mistakes = o.mistakes || 0;
     let picked = null;
 
-    const H = Math.max(320, 110 + n * 62);
+    // DPS Enhanced: with `spark`, joining the wires is only the first half. See startSpark below.
+    const BASE_H = Math.max(320, 110 + n * 62);
+    const H = BASE_H + (o.spark ? 70 : 0);
     const svg = svgBox(640, H, 'hotwire');
     sv('rect', { x: 0, y: 0, width: 640, height: H, rx: 6, class: 'c-dash' }, svg);
     sv('path', { d: 'M0 0 H640 V40 Q 320 70 0 40 Z', class: 'c-dash-lip' }, svg);
     sv('circle', { cx: 120, cy: 40, r: 30, class: 'c-steel' }, svg);
     sv('rect', { x: 104, y: 34, width: 32, height: 12, rx: 2, class: 'c-keyhole' }, svg);
     // the ribbed sleeve the wires come out of
-    sv('rect', { x: 18, y: 80, width: 54, height: H - 110, rx: 27, class: 'c-sleeve-tube' }, svg);
-    for (let y = 88; y < H - 36; y += 10.5) sv('line', { x1: 18, y1: y, x2: 72, y2: y, class: 'c-rib' }, svg);
+    sv('rect', { x: 18, y: 80, width: 54, height: BASE_H - 110, rx: 27, class: 'c-sleeve-tube' }, svg);
+    for (let y = 88; y < BASE_H - 36; y += 10.5) sv('line', { x1: 18, y1: y, x2: 72, y2: y, class: 'c-rib' }, svg);
     sv('rect', { x: 458, y: 50, width: 154, height: n * 62 + 10, rx: 6, class: 'c-strip' }, svg);
     const lines = sv('g', {}, svg);
-    const wireY = (i) => 100 + i * ((H - 170) / Math.max(1, n - 1));
+    const wireY = (i) => 100 + i * ((BASE_H - 170) / Math.max(1, n - 1));
     const termY = (j) => 60 + j * 62;
     const wireEls = puzzle.wires.map((color, i) => {
       const y = wireY(i);
@@ -1033,7 +1037,7 @@
         link(picked, j);
         picked = null;
         flash.textContent = '';
-        if (r === 'done') return finish(true);
+        if (r === 'done') return o.spark ? startSpark() : finish(true);
         sound('good');
       });
     });
@@ -1043,6 +1047,89 @@
     keyBar([['mouse', g.t.key_connect]]);
     counter(g.t.mistakes, mistakes);
     startTimer(o.time || 16);
+
+    // THE SPARK (DPS Enhanced). The wires are joined, so now the engine has to be started.
+    //
+    //   Hold to crank.  The engine turns over and the level climbs, in surges, as an engine does.
+    //   Let go as it    Somewhere on the way up is where it catches, marked in orange. Let go
+    //   catches.        there and it starts.
+    //   Too early       It stalls. The level drops and you go again.
+    //   Too late        It floods. That costs a try as well, and you wait a moment.
+    //
+    // opts: sparkZone (how wide the catch is, 0-1), sparkSpeed (how fast it climbs),
+    // tries (how many stalls and floods before the car wins), sparkTime (seconds for this half).
+    const sayWord = (key, fallback) => (g.t && typeof g.t[key] === 'string' && g.t[key] !== key ? g.t[key] : fallback);
+    const spark = { on: false, level: 0, at: 0, holding: false };
+    if (!IN_GAME) window.dpsHotwireAnswers = { puzzle, wireEls, terms: [...svg.querySelectorAll('.hw-term')], spark };
+
+    function startSpark() {
+      const zone = Math.max(0.06, o.sparkZone || 0.14), speed = o.sparkSpeed || 0.55;
+      let tries = o.tries || 2, cool = 0, last = 0;
+      spark.on = true;
+
+      const bar = sv('g', { class: 'spark-bar' }, svg);
+      const Y = BASE_H + 22, X0 = 40, W = 560;
+      sv('rect', { x: X0, y: Y, width: W, height: 18, rx: 9, class: 'c-track' }, bar);
+      const zoneEl = sv('rect', { y: Y, height: 18, class: 'c-zone' }, bar);
+      const zl = sv('line', { y1: Y - 4, y2: Y + 22, class: 'c-zone-edge' }, bar);
+      const zr = sv('line', { y1: Y - 4, y2: Y + 22, class: 'c-zone-edge' }, bar);
+      const levelEl = sv('rect', { x: X0, y: Y, width: 0, height: 18, rx: 9, class: 'c-crank' }, bar);
+      const X = (v) => X0 + v * W;
+
+      const newCatch = () => {
+        spark.at = 0.45 + g.rand() * 0.4;
+        const a = X(spark.at - zone / 2), b = X(spark.at + zone / 2);
+        zoneEl.setAttribute('x', a); zoneEl.setAttribute('width', b - a);
+        zl.setAttribute('x1', a); zl.setAttribute('x2', a); zr.setAttribute('x1', b); zr.setAttribute('x2', b);
+      };
+      newCatch();
+
+      const miss = (word) => {
+        tries -= 1;
+        counter(sayWord('tries', 'Tries'), tries);
+        flash.textContent = word;
+        sound('bad');
+        if (tries <= 0) return finish(false, word);
+        cool = 0.7;
+        newCatch();
+      };
+
+      const letGo = () => {
+        if (!spark.holding) return;
+        spark.holding = false;
+        const off = spark.level - spark.at;
+        if (Math.abs(off) <= zone / 2) { flash.textContent = ''; return finish(true); }
+        miss(off < 0 ? sayWord('stalled', 'Stalled') : sayWord('flooded', 'Flooded'));
+      };
+      const crank = () => { if (!g.ended && cool <= 0 && !spark.holding) { spark.holding = true; sound('click'); } };
+
+      g.onKey = (e) => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) crank(); } };
+      g.onKeyUp = (e) => { if (e.code === 'Space') letGo(); };
+      svg.addEventListener('mousedown', crank);
+      svg.addEventListener('mouseup', letGo);
+
+      g.frame = (now) => {
+        const dt = last ? Math.max(0, Math.min(0.05, (now - last) / 1000)) : 0;
+        last = now;
+        cool = Math.max(0, cool - dt);
+        if (spark.holding) {
+          // an engine turning over climbs in surges, not in a straight line
+          spark.level = Math.min(1, spark.level + dt * speed * (0.55 + 0.9 * Math.abs(Math.sin(now / 110))));
+          if (spark.level >= 1) { spark.holding = false; miss(sayWord('flooded', 'Flooded')); }
+        } else {
+          spark.level = Math.max(0, spark.level - dt * 1.8);
+        }
+        levelEl.setAttribute('width', (W * spark.level).toFixed(1));
+        bar.classList.toggle('cooling', cool > 0);
+      };
+
+      hint(sayWord('do_hotwire_spark', 'Hold to crank. Let go as the engine catches.'));
+      keyBar([['SPACE', sayWord('key_crank', 'Crank')]]);
+      counter(sayWord('tries', 'Tries'), tries);
+      stopTimer();
+      startTimer(o.sparkTime || 12);
+      sound('good');
+    }
   };
 
   // A tablet around a game's screen
@@ -1475,6 +1562,7 @@
       tension_lost: 'Tension lost', pick_broke: 'The pick snapped',
       n_white: 'White', n_orange: 'Orange', n_blue: 'Blue', n_yellow: 'Yellow', n_red: 'Red', n_green: 'Green', n_black: 'Black', n_purple: 'Purple',
       mistakes: 'Mistakes',
+      do_hotwire_spark: 'Hold to crank. Let go as the engine catches.', key_crank: 'Crank', tries: 'Tries', stalled: 'Stalled', flooded: 'Flooded',
       do_hotwire: 'Connect each wire to its terminal', do_keyfiling: 'File each cut down to its line',
       key_file: 'File', key_cut: 'Cut', key_select: 'Choose', key_connect: 'Connect',
       won: 'Done', lost: 'Failed', gave_up: 'Gave up',
@@ -1484,11 +1572,27 @@
     // Handed over directly. A message posted between windows is copied on the way, and the
     // text object above cannot be copied.
     window.dispatchEvent(new MessageEvent('message', {
-      data: { action: 'open', game: shown[1], style: 'dps', theme: {}, ui: { fit: true }, text, opts: Object.assign({ seed: 7, time: 60, deep: !!shown[3] }, HARD[shown[2] || 'medium']) },
+      data: { action: 'open', game: shown[1], style: 'dps', theme: {}, ui: { fit: true }, text, opts: Object.assign({ seed: 7, time: 60, deep: !!shown[3], spark: !!shown[3] }, HARD[shown[2] || 'medium']) },
     }));
 
+    // Plays the hotwire: joins every wire the right way, then cranks the engine. "&mid" stops
+    // with the engine still cranking, short of the mark. "&win" lets go on the mark.
+    if (shown[1] === 'hotwire' && shown[3] && shown[4]) {
+      const a = window.dpsHotwireAnswers;
+      const click = (node) => node.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      a.puzzle.wires.forEach((color, i) => {
+        click(a.wireEls[i]);
+        click(a.terms[a.puzzle.terminals.findIndex((term) => term.name === color)]);
+      });
+      const press = (type) => document.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }));
+      const stopAt = shown[4] === '&mid' ? a.spark.at * 0.6 : a.spark.at;
+      press('keydown');
+      for (let clock = 0; clock < 20000 && a.spark.level < stopAt; clock += 16) game.frame(clock);
+      if (shown[4] === '&win') press('keyup');
+    }
+
     // Plays the deep lockpick for a moment, by pressing its keys, so there is something to see.
-    if (shown[3] && shown[4]) {
+    if (shown[1] === 'lockpick' && shown[3] && shown[4]) {
       const press = (type, code) => document.dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true }));
       const answers = window.dpsLockAnswers;
       const all = shown[4] === '&mid' ? 2 : answers.order.length; // "&mid": two pins, then a third half lifted

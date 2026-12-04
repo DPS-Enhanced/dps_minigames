@@ -1,17 +1,25 @@
 <div align="center">
 
-# tobs_minigames
+# dps_minigames
 
-**Twelve minigames any FiveM script can use, including GTA's own drill, hacking laptop and safe dial.**
+**Twelve mini games any script can use, drawn in the DPS Look, for FiveM for GTAV Enhanced.**
 
-[![Release](https://img.shields.io/github/v/release/Vega421/tobs_minigames?style=flat-square\&color=ff6b2c\&label=release)](https://github.com/Vega421/tobs_minigames/releases/latest)
-[![License](https://img.shields.io/github/license/Vega421/tobs_minigames?style=flat-square)](LICENSE)
+A build of [tobs_minigames](https://github.com/Vega421/tobs_minigames) by Vega. GPL-3.0.
 
-[**Download**](https://github.com/Vega421/tobs_minigames/releases/latest) · [**Documentation**](https://vega421.github.io/scripts/tobs-minigames/) · [Exports](https://vega421.github.io/scripts/tobs-minigames/exports/) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/Vega421/tobs_minigames/issues)
+[Original documentation](https://vega421.github.io/scripts/tobs-minigames/) · [Exports](https://vega421.github.io/scripts/tobs-minigames/exports/) · [Changelog](CHANGELOG.md)
 
 </div>
 
 ---
+
+## What the DPS build changes
+
+- **The DPS Look is the default look.** Haze panels, cream text, orange only where it counts. The original looks are still there.
+- **It answers to both names.** `exports.dps_minigames:Lockpick()` and `exports.tobs_minigames:Lockpick()` both work. Do not run tobs_minigames next to it.
+- **A deeper lockpick.** A real pin tumbler lock: hold tension, find the one pin that binds, lift it to its line. The wrong pin, or too far, adds strain. Full strain snaps the pick. Let go of tension and every pin drops.
+- **A hotwire with two halves.** Join the wires, then start the engine: hold to crank, let go as it catches. Too early stalls. Too late floods.
+
+Both deeper games are the default at every difficulty. To get the original for one call, pass options: `Lockpick({deep = false})`, `Hotwire({spark = false})`. To get it for all, change `MG.Lockpick` and `MG.Hotwire` in `config.lua`.
 
 One call from your script opens a minigame and tells you whether the player passed. No framework, database or items needed: it works on Qbox, ESX, QBCore, vRP or no framework at all.
 
@@ -25,9 +33,9 @@ One call from your script opens a minigame and tells you whether the player pass
 | **Thermite**    | Remember which pads lit up on the charge, then press them                                |
 | **Keypad**      | Remember the code on the display, then type it                                           |
 | **Wires**       | Cut the wires in the order of the clues on the sticky note                               |
-| **Lockpick**    | Stop the marker in each pin's sweet spot                                                 |
+| **Lockpick**    | Hold tension, find the pin that binds, lift it to its line. Mind the strain              |
 | **Fingerprint** | Clone prints like the Casino heist: pick the 4 pieces of each print before they scramble |
-| **Hotwire**     | Connect each wire under the steering column to the terminal with its colour's name       |
+| **Hotwire**     | Join each wire to the terminal with its colour's name, then crank the engine until it catches |
 | **Lasers**      | Cross the room on a tablet without touching the moving lasers                            |
 | **Key filing**  | File each cut of a key in the vice down to its line                                      |
 | **Tracker**     | Sweep a car with an RF detector and find the GPS tracker                                 |
@@ -38,9 +46,9 @@ Available in **English, Danish, German, Swedish, Norwegian and Dutch**.
 
 ## Install
 
-1. Download `tobs_minigames-vX.Y.Z.zip` from the [latest release](https://github.com/Vega421/tobs_minigames/releases/latest) and put the `tobs_minigames` folder in `resources`.
+1. Put the `dps_minigames` folder in `resources`. Remove `tobs_minigames` if it is there.
 
-2. Add `ensure tobs_minigames` to `server.cfg`, above the scripts that use it.
+2. Add `ensure dps_minigames` to `server.cfg`, above the scripts that use it.
 
 3. Restart the server and type **`/minigame`** in game. This opens a test menu with every game, all difficulties, the available looks, and **Play all**. Nothing is given or taken.
 

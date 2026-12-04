@@ -97,10 +97,17 @@ MG.Thermite = {
 
 -- Hotwire a car: click a wire, then the terminal with its colour's name. tricky: the names are
 -- printed in other colours; mistakes: wrong connections allowed (sparks); time: seconds
+--
+-- DPS Enhanced: with spark = true, joining the wires is only the first half. Then the engine has
+-- to be started: hold to crank, and let go as the level reaches the mark. Too early and it
+-- stalls. Too late and it floods.
+--   sparkZone: how wide the mark is (0-1); sparkSpeed: how fast the level climbs
+--   tries: stalls and floods allowed; sparkTime: seconds for this half
+-- spark = false is the original: the wires alone.
 MG.Hotwire = {
-    easy = {wires = 3, tricky = false, mistakes = 2, time = 20},
-    medium = {wires = 4, tricky = true, mistakes = 1, time = 16},
-    hard = {wires = 5, tricky = true, mistakes = 0, time = 12},
+    easy = {wires = 3, tricky = false, mistakes = 2, time = 20, spark = true, sparkZone = 0.20, sparkSpeed = 0.45, tries = 3, sparkTime = 14},
+    medium = {wires = 4, tricky = true, mistakes = 1, time = 16, spark = true, sparkZone = 0.14, sparkSpeed = 0.55, tries = 2, sparkTime = 12},
+    hard = {wires = 5, tricky = true, mistakes = 0, time = 12, spark = true, sparkZone = 0.09, sparkSpeed = 0.7, tries = 1, sparkTime = 10},
 }
 
 -- Cross a room of lasers with WASD / the arrow keys. walls: laser walls, each with a sliding

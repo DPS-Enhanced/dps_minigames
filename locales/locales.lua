@@ -20,6 +20,10 @@ MGLocales = {
         do_lockpick_deep = "Hold tension. Find the pin that binds. Lift it to its line.",
         howto_lockpick_deep = "Hold [SPACE] for tension. Move with [A] and [D]. Hold [W] to lift a pin, and let go when it is on its line. Only one pin binds at a time: it lifts slow and steady, the others spring back. Letting go of tension drops every pin. Too much strain snaps the pick.",
         key_tension = "Tension", key_move = "Move", key_lift = "Lift", strain = "Strain", overset = "Overset", tension_lost = "Tension lost",
+        -- DPS Enhanced: the hotwire's spark stage.
+        do_hotwire_spark = "Hold to crank. Let go as the engine catches.",
+        howto_hotwire_deep = "Click a wire, then the terminal with its colour's name. When they are all joined, hold [SPACE] to crank the engine and let go as it reaches the mark. Too early and it stalls. Too late and it floods.",
+        key_crank = "Crank", stalled = "Stalled", flooded = "Flooded", tries = "Tries",
         fp_prints = "Prints", fp_scramble = "Scramble", fp_cloned = "Print cloned", fp_scrambled = "Scrambled", check = "Check", no_match = "No match",
         lives = "Lives", attempts = "Attempts", give_up = "[ESC] to give up",
         success = "Success", failed = "Failed", time_up = "Time's up",
