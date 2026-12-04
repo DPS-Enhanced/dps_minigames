@@ -447,3 +447,110 @@ canvas.car { display: block; width: 560px; height: auto; cursor: crosshair; filt
 .style-glass .tablet { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.35); backdrop-filter: blur(14px); }
 .style-glass #mg-intro, .style-glass #mg-result, .style-glass #mg-menu .menu-panel { backdrop-filter: blur(18px); border-radius: 18px; }
 .style-glass .keybar { border-radius: 12px; backdrop-filter: blur(10px); }
+
+/* ---------------------------------------------------------------------------------------------
+   DPS: the DPS Look, and the default here. Every object is dark haze with a cream outline, so
+   the game shows through and nothing looks like a photograph of a thing. Cream is what you
+   work with. Orange is only where the look allows it: the level you are aiming for, the key
+   to press, and the edge under a block. Focus is lit cream, as on every DPS screen.
+   The fonts ship in web/fonts. Nothing is loaded from the internet.
+   --------------------------------------------------------------------------------------------- */
+
+@font-face { font-family: 'Barlow Condensed'; src: url('fonts/BarlowCondensed-SemiBoldItalic.woff2') format('woff2'); font-weight: 600; font-style: italic; }
+@font-face { font-family: 'Barlow Condensed'; src: url('fonts/BarlowCondensed-BoldItalic.woff2') format('woff2'); font-weight: 700; font-style: italic; }
+@font-face { font-family: 'Unbounded'; src: url('fonts/Unbounded-Variable.woff2') format('woff2'); font-weight: 200 900; }
+@font-face { font-family: 'Roboto'; src: url('fonts/Roboto-Medium.ttf') format('truetype'); font-weight: 400 500; }
+@font-face { font-family: 'Roboto'; src: url('fonts/Roboto-Bold.ttf') format('truetype'); font-weight: 700; }
+
+.style-dps {
+    --cream: #f2ead9;
+    --cream-dim: rgba(242, 234, 217, 0.72);
+    --cream-faint: rgba(242, 234, 217, 0.16);
+    --navy: #0e1a2b;
+    --haze: rgba(8, 16, 28, 0.62);
+    --haze-pane: rgba(8, 16, 28, 0.82);
+    --dps-edge: #ff8a3d;
+    --dps-fill: linear-gradient(90deg, #ffc24a, #ff8a3d);
+    --dps-label: 'Barlow Condensed', 'Roboto', Arial, sans-serif;
+    --dps-number: 'Unbounded', 'Roboto', Arial, sans-serif;
+
+    --font: 'Roboto', Arial, sans-serif;
+    --mono: 'Unbounded', 'Roboto', Arial, sans-serif;
+    --text: var(--cream);
+    --muted: var(--cream-dim);
+    --brand: var(--cream);
+    --bg: var(--haze-pane);
+    --good: var(--cream);
+    --bad: #e5383b;
+    --gold: #ff8a3d; /* the level to aim for: orange's first job */
+    /* materials: one dark haze for every case, cream for the parts you work */
+    --alu: rgba(8, 16, 28, 0.82); --paint: rgba(8, 16, 28, 0.82); --plastic: rgba(8, 16, 28, 0.9);
+    --keycap: rgba(242, 234, 217, 0.16); --brass: rgba(242, 234, 217, 0.1); --brass-h: #f2ead9;
+    --steel: rgba(8, 16, 28, 0.82); --wood: rgba(8, 16, 28, 0.82); --vice: rgba(242, 234, 217, 0.16);
+    --edge: rgba(242, 234, 217, 0.4); --edge-dark: rgba(242, 234, 217, 0.4);
+    --recess: rgba(8, 16, 28, 0.9); --display: rgba(8, 16, 28, 0.9); --display-text: #f2ead9;
+    --print-ink: rgba(242, 234, 217, 0.5); --print-ink-light: #f2ead9;
+    --floor: rgba(8, 16, 28, 0.82); --floor-line: rgba(242, 234, 217, 0.06); --wall: rgba(242, 234, 217, 0.45);
+    --laser: #e5383b; --dot: #f2ead9;
+    --car-body: rgba(242, 234, 217, 0.16); --car-edge: rgba(242, 234, 217, 0.6); --car-glass: rgba(8, 16, 28, 0.9);
+    --car-roof: rgba(242, 234, 217, 0.1); --car-wheel: rgba(8, 16, 28, 0.9);
+    --scan: #ff8a3d; --print: #f2ead9;
+}
+
+/* Objects: flat haze with a cream line round them. No brushed metal, no shine, no wood grain. */
+.style-dps .thing { filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35)); }
+.style-dps .thing :is(.c-alu, .c-paint, .c-plastic, .c-steel, .c-brass, .c-key, .c-key-brass, .c-vice, .c-pad, .c-terminal, .c-label, .c-label-dark, .c-cavity, .c-dash, .c-strip) { stroke: rgba(242, 234, 217, 0.4); stroke-width: 1.5; }
+.style-dps .c-brush, .style-dps .c-round, .style-dps .c-key-side, .style-dps .c-pad-side, .style-dps .c-pad-shine { display: none; }
+.style-dps :is(.c-cavity, .c-dash, .c-dash-lip, .c-strip, .c-chamber, .c-keyway, .c-track, .c-cut-gap, .c-sleeve-tube, .c-label, .c-label-dark, .c-sleeve, .c-terminal, .c-screw) { fill: rgba(8, 16, 28, 0.9); }
+.style-dps :is(.t-key, .t-key-small, .t-sleeve, .t-print, .t-under) { fill: #f2ead9; font-family: var(--dps-label); font-style: italic; }
+.style-dps .t-label { fill: #f2ead9 !important; }
+
+/* The lock: cream pins and pick. The pin you are on is lit. The sweet spot is the orange level. */
+.style-dps .c-pin-steel { fill: rgba(242, 234, 217, 0.45); }
+.style-dps .c-pin-brass { fill: #f2ead9; }
+.style-dps .c-spring { stroke: rgba(242, 234, 217, 0.45); }
+.style-dps .c-shear { stroke: #ff8a3d; opacity: 0.9; }
+.style-dps .c-current { stroke: #f2ead9; stroke-dasharray: none; stroke-width: 2; }
+.style-dps .c-pick { stroke: #f2ead9; }
+.style-dps .c-tension { stroke: rgba(242, 234, 217, 0.55); }
+.style-dps .c-zone { fill: #ff8a3d; opacity: 0.85; }
+.style-dps .c-zone-edge { stroke: #ffc24a; }
+.style-dps .c-marker { fill: #f2ead9; }
+
+/* A pad or a key that is lit: solid cream, the look's focus. */
+.style-dps .pad.lit .c-pad { fill: #f2ead9; }
+.style-dps .c-key.go, .style-dps .c-key.stop { fill: var(--keycap); }
+.style-dps .tablet { background: rgba(8, 16, 28, 0.82); border-color: rgba(242, 234, 217, 0.4); box-shadow: inset 0 -2px 0 0 #ff8a3d; border-radius: 11px; }
+.style-dps .tablet-glass { background: rgba(8, 16, 28, 0.9); }
+.style-dps .note { transform: none; color: #f2ead9; background: rgba(8, 16, 28, 0.82); border: 0; border-radius: 11px; box-shadow: inset 0 -2px 0 0 #ff8a3d; font-family: var(--font); }
+.style-dps .fp-screen { background: rgba(8, 16, 28, 0.9); border-color: rgba(242, 234, 217, 0.4); }
+.style-dps .c-cut-line { stroke: #f2ead9; }
+.style-dps .c-cut-band { fill: #ff8a3d; opacity: 0.3; }
+
+/* The instruction under the object: a label, in the slanted narrow face. */
+.style-dps .label {
+    font: italic 700 calc(20px * var(--text-scale)) var(--dps-label); letter-spacing: 0.05em; color: #f2ead9;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+/* Lives and time: numbers, in the number face. */
+.style-dps .hud { font: 800 calc(12px * var(--text-scale)) var(--dps-number); color: #f2ead9; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); }
+.style-dps .low-time #mg-time { color: #e5383b; }
+.style-dps .flash { font: italic 700 calc(16px * var(--text-scale)) var(--dps-label); letter-spacing: 0.05em; text-transform: uppercase; color: #ff9a9c; }
+
+/* A key: the orange square to press. */
+.style-dps kbd { min-width: 24px; height: 24px; border-radius: 3px; background: var(--dps-fill); color: #0e1a2b; font: 700 11px 'Roboto', Arial, sans-serif; }
+
+/* The key hints: one joined block on haze with the orange edge, as under every DPS menu. */
+.style-dps .keybar {
+    gap: 16px; padding: 6px 14px 8px; border-radius: 11px; background: rgba(8, 16, 28, 0.62); box-shadow: inset 0 -2px 0 0 #ff8a3d;
+    font: italic 700 calc(17px * var(--text-scale)) var(--dps-label); letter-spacing: 0.03em; text-transform: uppercase; color: #f2ead9;
+}
+
+/* The "how to play" card and the result: a box in the centre, as a DPS form is. */
+.style-dps #mg-intro, .style-dps #mg-result, .style-dps #mg-menu .menu-panel { border-radius: 11px; background: rgba(8, 16, 28, 0.82); box-shadow: inset 0 -2px 0 0 #ff8a3d; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35)); }
+.style-dps #mg-intro h2 { font: italic 700 calc(28px * var(--text-scale)) var(--dps-label); letter-spacing: 0.03em; }
+.style-dps #mg-intro-howto { font: 500 calc(16px * var(--text-scale)) 'Roboto', Arial, sans-serif; }
+.style-dps #mg-intro-start { font: italic 700 calc(17px * var(--text-scale)) var(--dps-label); letter-spacing: 0.03em; text-transform: uppercase; }
+.style-dps #mg-result-title { font: italic 700 calc(30px * var(--text-scale)) var(--dps-label); letter-spacing: 0.03em; text-transform: uppercase; }
+.style-dps #mg-result.fail { box-shadow: inset 0 -2px 0 0 #e5383b; }
+.style-dps #mg-menu button:hover, .style-dps #mg-menu .seg button.on, .style-dps #mg-menu .menu-all { background: #f2ead9; color: #0e1a2b; }

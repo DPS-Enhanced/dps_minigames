@@ -10,7 +10,7 @@
   const $ = (id) => document.getElementById(id);
   // Outside FiveM (a browser preview) there's no game: results and sounds go to the page around this one
   const IN_GAME = typeof GetParentResourceName === 'function';
-  const RESOURCE = IN_GAME ? GetParentResourceName() : 'tobs_minigames';
+  const RESOURCE = IN_GAME ? GetParentResourceName() : 'dps_minigames';
   const WIRE_HEX = { red: '#c8312b', blue: '#2459c4', yellow: '#e8c832', green: '#2e8b4e', white: '#e9e9e6', black: '#1c1f26', orange: '#e0782b', purple: '#7d45b8' };
   const LIGHT_INK = ['white', 'yellow', 'orange'];
 
@@ -161,9 +161,10 @@
   }
 
   // MG.Style from config.lua: a class on the page that style.css turns into a look
-  const STYLES = ['default', 'terminal', 'glass'];
+  // DPS Enhanced: 'dps' is the DPS Look, and what a missing or unknown style falls back to.
+  const STYLES = ['dps', 'default', 'terminal', 'glass'];
   function applyStyle(style) {
-    document.documentElement.className = `style-${STYLES.includes(style) ? style : 'default'}`;
+    document.documentElement.className = `style-${STYLES.includes(style) ? style : 'dps'}`;
   }
 
   // MG.Theme from config.lua: colours for the CSS variables in style.css
@@ -1290,4 +1291,25 @@
     }
     if (game.onKey) game.onKey(e);
   });
+
+  // DPS Enhanced: in a browser only, never in game, "#show=lockpick" on the address opens that
+  // game with the DPS look, so a browser with no window can take a picture of it. A word the
+  // sample text does not have is shown as its own name, so nothing reads "undefined".
+  const shown = /^#show=([a-z]+)(?:&(easy|medium|hard))?$/.exec(location.hash);
+  if (!IN_GAME && shown && Games[shown[1]]) {
+    document.body.style.background = 'linear-gradient(180deg, #5d7fa8 0%, #c4a68c 58%, #46454b 60%, #2f2f35 100%)';
+    const words = {
+      do_lockpick: 'Stop the pick on the mark', key_set: 'Set', lives: 'Picks', time: 'Time',
+      do_hotwire: 'Connect each wire to its terminal', do_keyfiling: 'File each cut down to its line',
+      key_file: 'File', key_cut: 'Cut', key_select: 'Choose', key_connect: 'Connect',
+      won: 'Done', lost: 'Failed', gave_up: 'Gave up',
+    };
+    const text = new Proxy(words, { get: (all, word) => (word in all ? all[word] : String(word).replace(/_/g, ' ')) });
+    const HARD = { easy: { pins: 3, zone: 0.18, lives: 3 }, medium: { pins: 4, zone: 0.13, lives: 2 }, hard: { pins: 6, zone: 0.09, lives: 1 } };
+    // Handed over directly. A message posted between windows is copied on the way, and the
+    // text object above cannot be copied.
+    window.dispatchEvent(new MessageEvent('message', {
+      data: { action: 'open', game: shown[1], style: 'dps', theme: {}, ui: { fit: true }, text, opts: Object.assign({ seed: 7, time: 60 }, HARD[shown[2] || 'medium']) },
+    }));
+  }
 })();

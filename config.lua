@@ -25,10 +25,12 @@ MG.Animations = {
     wires = "repair", hotwire = "hotwire", lockpick = "kneel", keyfiling = "kneel",
 }
 
--- Look of the web minigames: "default" (each game is one real object: a keypad, a charge, a junction
--- box, a lock, ... with GTA's key bar), "terminal" (the same objects as green lines on black) or
--- "glass" (the same objects frosted and see-through)
-MG.Style = "default"
+-- Look of the web minigames. "dps" is the DPS Look and the one a DPS server runs: every object
+-- is dark haze with a cream outline, cream parts, orange only on the level to aim for and the key
+-- to press. The original's three are kept: "default" (each game is one real object: a keypad, a
+-- charge, a junction box, a lock, ... with GTA's key bar), "terminal" (the same objects as green
+-- lines on black) and "glass" (the same objects frosted and see-through).
+MG.Style = "dps"
 
 -- Your own colours, on top of the style's (any CSS colour). Leave a colour out to keep the style's.
 -- accent: the test menu's highlighted lines; background: the how-to card, the result and the menu;
