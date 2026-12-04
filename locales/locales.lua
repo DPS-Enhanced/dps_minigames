@@ -16,6 +16,10 @@ MGLocales = {
         red = "red", blue = "blue", yellow = "yellow", green = "green", white = "white", black = "black", orange = "orange", purple = "purple",
         n_red = "red", n_blue = "blue", n_yellow = "yellow", n_green = "green", n_white = "white", n_black = "black", n_orange = "orange", n_purple = "purple",
         pick_broke = "The pick broke",
+        -- DPS Enhanced: the deep lockpick. Other languages fall back to these until they have their own.
+        do_lockpick_deep = "Hold tension. Find the pin that binds. Lift it to its line.",
+        howto_lockpick_deep = "Hold [SPACE] for tension. Move with [A] and [D]. Hold [W] to lift a pin, and let go when it is on its line. Only one pin binds at a time: it lifts slow and steady, the others spring back. Letting go of tension drops every pin. Too much strain snaps the pick.",
+        key_tension = "Tension", key_move = "Move", key_lift = "Lift", strain = "Strain", overset = "Overset", tension_lost = "Tension lost",
         fp_prints = "Prints", fp_scramble = "Scramble", fp_cloned = "Print cloned", fp_scrambled = "Scrambled", check = "Check", no_match = "No match",
         lives = "Lives", attempts = "Attempts", give_up = "[ESC] to give up",
         success = "Success", failed = "Failed", time_up = "Time's up",

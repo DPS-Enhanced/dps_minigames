@@ -226,7 +226,9 @@
     $('mg-body').innerHTML = '';
     $('mg-status').textContent = '';
     $('mg-intro-title').textContent = t['title_' + data.game] || data.game;
-    setText($('mg-intro-howto'), t['howto_' + data.game] || '');
+    // DPS Enhanced: a game's deep mode has its own "how to play", when one is written.
+    const deepHow = data.opts && data.opts.deep ? t['howto_' + data.game + '_deep'] : null;
+    setText($('mg-intro-howto'), deepHow || t['howto_' + data.game] || '');
     setText($('mg-intro-start'), t.start);
     stopTimer();
     keyBar([]);
@@ -511,8 +513,173 @@
 
   // LOCKPICK: the lock cut open: springs, driver pins and key pins over the brass plug, the pick
   // under the pin it works on. Stop the marker on the scale in the sweet spot, once for every pin.
+  // LOCKPICK, the deep one (DPS Enhanced). A real pin tumbler lock, picked the way one is:
+  //
+  //   Hold tension.   Without it nothing sets, and letting go drops every pin you have set.
+  //   Find the pin.   Only one pin binds at a time, in an order that is different for every
+  //                   lock. The binding pin lifts slow and steady. The others lift fast and
+  //                   spring back: you can feel which is which, but nothing tells you outright.
+  //   Lift to the     Each pin has its own height, marked on the chamber wall. Let go with the
+  //   line.           pin on its line and it sets. Lift past it and it is overset: it drops,
+  //                   and that costs strain.
+  //   Mind the        Lifting the wrong pin, and oversetting the right one, both add strain.
+  //   strain.         At full strain the pick snaps. Strain eases off while you rest.
+  //
+  // opts: pins, zone (how close to the line counts, as a share of the lift), lift (how fast a
+  // pin rises), strain (how much an overset costs), lives (picks).
+  function lockpickDeep(g) {
+    const o = g.o, t = g.t;
+    const count = Math.max(2, Math.min(7, o.pins || 4));
+    const zone = Math.max(0.05, o.zone || 0.13);
+    const liftSpeed = o.lift || 0.9, oversetCost = o.strain || 0.34;
+    const TRAVEL = 44; // how far a pin can be lifted, in drawing units
+    const say = (key, fallback) => (t && typeof t[key] === 'string' && t[key] !== key ? t[key] : fallback);
+
+    // Each pin: the height it sets at, and its turn in the binding order.
+    const order = Array.from({ length: count }, (_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(g.rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    const pins = Array.from({ length: count }, () => ({ need: 0.3 + g.rand() * 0.55, lift: 0, set: false }));
+    // In a browser preview only, never in game: the lock's answers, so a scripted test can pick
+    // it properly and prove that the rules work.
+    if (!IN_GAME) window.dpsLockAnswers = { order, needs: pins.map((p) => p.need), liftSpeed: liftSpeed * 0.55 };
+    let next = 0;           // how many are set: order[next] is the pin that binds now
+    let at = 0;             // the pin the pick is under
+    let strain = 0, lives = o.lives || 1;
+    let tension = false, lifting = false, last = 0;
+
+    const svg = svgBox(520, 330, 'lockpick deep');
+    sv('rect', { x: 30, y: 10, width: 460, height: 230, rx: 16, class: 'c-steel' }, svg);
+    sv('rect', { x: 46, y: 110, width: 428, height: 118, rx: 10, class: 'c-brass' }, svg);
+    sv('line', { x1: 46, y1: 112, x2: 474, y2: 112, class: 'c-shear' }, svg);
+    const step = Math.min(62, 330 / count), x0 = 260 - (step * (count - 1)) / 2;
+    const stacks = pins.map((pin, i) => {
+      const x = x0 + i * step;
+      sv('rect', { x: x - 13, y: 28, width: 26, height: 150, class: 'c-chamber' }, svg);
+      // the line this pin sets at: a short mark on each wall of its chamber
+      const lineY = 123 - pin.need * TRAVEL;
+      sv('line', { x1: x - 19, y1: lineY, x2: x - 13, y2: lineY, class: 'c-zone-edge' }, svg);
+      sv('line', { x1: x + 13, y1: lineY, x2: x + 19, y2: lineY, class: 'c-zone-edge' }, svg);
+      const grp = sv('g', { class: 'stack' }, svg);
+      const lift = sv('g', {}, grp);
+      sv('rect', { x: x - 10, y: 85, width: 20, height: 36, rx: 3, class: 'c-pin-steel' }, lift);
+      sv('line', { x1: x - 10, y1: 123, x2: x + 10, y2: 123, class: 'c-pin-gap' }, lift);
+      sv('path', { d: `M${x - 10} 125 h20 v37 l-10 8 l-10 -8 z`, class: 'c-pin-brass' }, lift);
+      const mark = sv('rect', { x: x - 15, y: 26, width: 30, height: 154, class: 'c-current' }, svg);
+      const hit = sv('rect', { x: x - step / 2, y: 20, width: step, height: 200, fill: 'transparent' }, svg);
+      hit.addEventListener('mousedown', () => { if (!g.ended) { at = i; draw(); } });
+      return { x, grp, lift, mark };
+    });
+    sv('rect', { x: 46, y: 186, width: 428, height: 26, class: 'c-keyway' }, svg);
+    const pick = sv('path', { class: 'c-pick' }, svg);
+    const wrench = sv('path', { d: 'M-40 222 H 70 v 14', class: 'c-tension' }, svg);
+    // strain: a level that fills. Orange while it is safe, red when the pick is about to go.
+    sv('rect', { x: 30, y: 270, width: 460, height: 18, rx: 9, class: 'c-track' }, svg);
+    const strainEl = sv('rect', { x: 30, y: 270, width: 0, height: 18, rx: 9, class: 'c-strain' }, svg);
+    const strainText = svText(svg, 30, 316, say('strain', 'Strain'), { class: 't-under', 'font-size': 11, 'letter-spacing': 2 });
+    const setText2 = svText(svg, 490, 316, '', { class: 't-under', 'font-size': 11, 'letter-spacing': 2, 'text-anchor': 'end' });
+    const flash = el('div', 'flash');
+    $('mg-body').append(svg, flash);
+
+    function draw() {
+      stacks.forEach((s, i) => {
+        s.mark.style.display = i === at ? '' : 'none';
+        s.grp.classList.toggle('set', pins[i].set);
+        s.lift.setAttribute('transform', `translate(0 ${(-pins[i].lift * TRAVEL).toFixed(1)})`);
+      });
+      const x = stacks[at].x, tip = 199 - pins[at].lift * 6;
+      pick.setAttribute('d', `M-10 ${tip} H ${x - 8} q 8 0 10 -9 l 3 -6`);
+      wrench.classList.toggle('held', tension);
+      strainEl.setAttribute('width', (460 * Math.min(1, strain)).toFixed(1));
+      strainEl.classList.toggle('high', strain > 0.7);
+      setText2.textContent = `${next} / ${count}`;
+    }
+
+    function dropAll(why) {
+      pins.forEach((p) => { p.set = false; p.lift = 0; });
+      next = 0;
+      if (why) flash.textContent = why;
+    }
+
+    function snap() {
+      lives -= 1;
+      counter(t.lives, lives);
+      strain = 0; lifting = false;
+      dropAll(say('pick_broke', 'The pick snapped'));
+      sound('bad');
+      if (lives <= 0) finish(false, say('pick_broke', 'The pick snapped'));
+    }
+
+    // Letting go of the lift: the pin sets, oversets, or springs back.
+    function release() {
+      const pin = pins[at];
+      if (pin.set || pin.lift <= 0) return;
+      const binds = tension && order[next] === at;
+      const off = pin.lift - pin.need;
+
+      if (binds && Math.abs(off) <= zone / 2) {
+        pin.set = true; pin.lift = pin.need;
+        next += 1;
+        flash.textContent = '';
+        sound('good');
+        if (next >= count) { draw(); finish(true); }
+      } else {
+        if (binds && off > zone / 2) {
+          strain += oversetCost;
+          flash.textContent = say('overset', 'Overset');
+          sound('bad');
+        }
+        pin.lift = 0;
+        if (strain >= 1) snap();
+      }
+    }
+
+    const MOVE = { KeyA: -1, ArrowLeft: -1, KeyD: 1, ArrowRight: 1 };
+    const LIFT = { KeyW: true, ArrowUp: true };
+    g.onKey = (e) => {
+      if (e.repeat) { e.preventDefault(); return; }
+      if (e.code === 'Space') { e.preventDefault(); tension = true; sound('click'); }
+      else if (MOVE[e.code]) { e.preventDefault(); if (!lifting) { at = Math.max(0, Math.min(count - 1, at + MOVE[e.code])); sound('move'); } }
+      else if (LIFT[e.code]) { e.preventDefault(); if (!pins[at].set) lifting = true; }
+    };
+    g.onKeyUp = (e) => {
+      if (e.code === 'Space') { tension = false; if (next > 0) { dropAll(say('tension_lost', 'Tension lost')); sound('bad'); } }
+      else if (LIFT[e.code]) { if (lifting) { lifting = false; release(); } }
+    };
+
+    g.frame = (now) => {
+      // Never less than nothing: a clock that steps backwards must not pull a pin down out of
+      // the lock. Never more than a twentieth of a second: a long pause must not snap the pick.
+      const dt = last ? Math.max(0, Math.min(0.05, (now - last) / 1000)) : 0;
+      last = now;
+      const pin = pins[at];
+
+      if (lifting && !pin.set) {
+        const binds = tension && order[next] === at;
+        // the binding pin is stiff: it rises slow and steady. Any other rises fast, and
+        // working it against the tension is what wears the pick.
+        pin.lift = Math.min(1, pin.lift + dt * liftSpeed * (binds ? 0.55 : 1.5));
+        if (!binds && tension) strain += dt * 0.16;
+        if (pin.lift >= 1) { lifting = false; release(); }
+      } else {
+        strain = Math.max(0, strain - dt * 0.09);
+      }
+      // a pin that is not held and not set falls back
+      pins.forEach((p, i) => { if (!p.set && !(lifting && i === at) && p.lift > 0) p.lift = Math.max(0, p.lift - dt * 3); });
+
+      if (strain >= 1 && !g.ended) snap();
+      draw();
+    };
+
+    hint(say('do_lockpick_deep', 'Hold tension. Find the pin that binds. Lift it to its line.'));
+    keyBar([['SPACE', say('key_tension', 'Tension')], ['A', ''], ['D', say('key_move', 'Move')], ['W', say('key_lift', 'Lift')]]);
+    counter(t.lives, lives);
+    draw();
+    if (o.time) startTimer(o.time);
+  }
+
   Games.lockpick = function (g) {
     const o = g.o;
+    if (o.deep) return lockpickDeep(g);
     const zone = o.zone || 0.13;
     const pins = M.makePins(g.rand, o.pins || 4, zone);
     let current = 0;
@@ -1295,11 +1462,19 @@
   // DPS Enhanced: in a browser only, never in game, "#show=lockpick" on the address opens that
   // game with the DPS look, so a browser with no window can take a picture of it. A word the
   // sample text does not have is shown as its own name, so nothing reads "undefined".
-  const shown = /^#show=([a-z]+)(?:&(easy|medium|hard))?$/.exec(location.hash);
+  // "&deep" picks the deep lockpick. "&mid" also plays a few moves first, so the picture shows
+  // a lock part way through: two pins set, one being lifted, some strain on the pick.
+  // "&win" plays it all the way through.
+  const shown = /^#show=([a-z]+)(?:&(easy|medium|hard))?(&deep)?(&mid|&win)?$/.exec(location.hash);
   if (!IN_GAME && shown && Games[shown[1]]) {
     document.body.style.background = 'linear-gradient(180deg, #5d7fa8 0%, #c4a68c 58%, #46454b 60%, #2f2f35 100%)';
     const words = {
-      do_lockpick: 'Stop the pick on the mark', key_set: 'Set', lives: 'Picks', time: 'Time',
+      do_lockpick: 'Stop the pick on the mark', key_set: 'Set', lives: 'Picks', time: 'Time', key_giveup: 'Give up',
+      do_lockpick_deep: 'Hold tension. Find the pin that binds. Lift it to its line.',
+      key_tension: 'Tension', key_move: 'Move', key_lift: 'Lift', strain: 'Strain', overset: 'Overset',
+      tension_lost: 'Tension lost', pick_broke: 'The pick snapped',
+      n_white: 'White', n_orange: 'Orange', n_blue: 'Blue', n_yellow: 'Yellow', n_red: 'Red', n_green: 'Green', n_black: 'Black', n_purple: 'Purple',
+      mistakes: 'Mistakes',
       do_hotwire: 'Connect each wire to its terminal', do_keyfiling: 'File each cut down to its line',
       key_file: 'File', key_cut: 'Cut', key_select: 'Choose', key_connect: 'Connect',
       won: 'Done', lost: 'Failed', gave_up: 'Gave up',
@@ -1309,7 +1484,40 @@
     // Handed over directly. A message posted between windows is copied on the way, and the
     // text object above cannot be copied.
     window.dispatchEvent(new MessageEvent('message', {
-      data: { action: 'open', game: shown[1], style: 'dps', theme: {}, ui: { fit: true }, text, opts: Object.assign({ seed: 7, time: 60 }, HARD[shown[2] || 'medium']) },
+      data: { action: 'open', game: shown[1], style: 'dps', theme: {}, ui: { fit: true }, text, opts: Object.assign({ seed: 7, time: 60, deep: !!shown[3] }, HARD[shown[2] || 'medium']) },
     }));
+
+    // Plays the deep lockpick for a moment, by pressing its keys, so there is something to see.
+    if (shown[3] && shown[4]) {
+      const press = (type, code) => document.dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true }));
+      const answers = window.dpsLockAnswers;
+      const all = shown[4] === '&mid' ? 2 : answers.order.length; // "&mid": two pins, then a third half lifted
+      const steps = [[200, 'keydown', 'Space']];
+      let when = 400, under = 0;
+      const moveTo = (pin) => {
+        while (under !== pin) { steps.push([when, 'keydown', under < pin ? 'KeyD' : 'KeyA']); under += under < pin ? 1 : -1; when += 60; }
+      };
+      for (let k = 0; k < all; k++) {
+        const pin = answers.order[k];
+        moveTo(pin);
+        const hold = (answers.needs[pin] / answers.liftSpeed) * 1000;
+        steps.push([when, 'keydown', 'KeyW'], [when + hold, 'keyup', 'KeyW']);
+        when += hold + 200;
+      }
+      if (all < answers.order.length) {
+        const pin = answers.order[all];
+        moveTo(pin);
+        steps.push([when, 'keydown', 'KeyW']); // and hold: the picture is taken with it part way up
+      }
+      // Step the game forward here, frame by frame, with a clock of our own. A browser with no
+      // window does not let time pass for a page, so nothing would move if this waited on it.
+      steps.sort((a, b) => a[0] - b[0]);
+      const until = when + (all < answers.order.length ? 500 : 100);
+      let due = 0;
+      for (let clock = 0; clock <= until; clock += 16) {
+        while (due < steps.length && steps[due][0] <= clock) { press(steps[due][1], steps[due][2]); due += 1; }
+        if (game && game.frame && !game.ended) game.frame(clock);
+      }
+    }
   }
 })();
