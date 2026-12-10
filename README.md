@@ -19,6 +19,18 @@ A build of [tobs_minigames](https://github.com/Vega421/tobs_minigames) by Vega. 
 - **A deeper lockpick.** A real pin tumbler lock: hold tension, find the one pin that binds, lift it to its line. The wrong pin, or too far, adds strain. Full strain snaps the pick. Let go of tension and every pin drops.
 - **A hotwire with two halves.** Join the wires, then start the engine: hold to crank, let go as it catches. Too early stalls. Too late floods.
 
+The pictures are from the page in a browser, not the game.
+
+| The deeper lockpick | The hotwire, wires joined, cranking |
+|---|---|
+| ![The lockpick: two pins set, a third being lifted](docs/lockpick.png) | ![The hotwire: four wires joined and the engine cranking](docs/hotwire.png) |
+
+Key filing, in the same look, and the key bar that sits at the bottom right of every game:
+
+![Key filing](docs/key-filing.png)
+
+![The key bar](docs/keys.png)
+
 Both deeper games are the default at every difficulty. To get the original for one call, pass options: `Lockpick({deep = false})`, `Hotwire({spark = false})`. To get it for all, change `MG.Lockpick` and `MG.Hotwire` in `config.lua`.
 
 One call from your script opens a minigame and tells you whether the player passed. No framework, database or items needed: it works on Qbox, ESX, QBCore, vRP or no framework at all.
