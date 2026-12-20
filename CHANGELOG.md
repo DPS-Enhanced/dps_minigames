@@ -14,6 +14,7 @@ All notable changes to tobs_minigames. Each version is also a [GitHub release](h
 - **Trackers on vehicles** for car boosting: `SetVehicleTracker` / `GetVehicleTracker` / `RemoveVehicleTracker`, `SweepVehicle(vehicle)`, and the `trackerRemoved` / `trackerMissed` events
 - A "how to play" card before each game (`MG.Intro`), GTA's key bar, GTA's hacking sounds (`MG.Sounds`), and animations on the player so others see what they're doing (`MG.Animations`)
 - Three looks (`MG.Style`: default, terminal and glass) and your own colours (`MG.Theme`); the same size on every resolution (`MG.Scale`), `MG.TextSize` and `MG.ReducedMotion`; colour names on the wires for colour-blind players
+- The DPS build adds a fourth look, `MG.Style = "dps"`, the DPS Look. It is the default in `config.lua`
 - `/minigame`: a test menu with every game, a difficulty and look to try, Play all, and a test tracker (`/tobtracker`, admins)
 - English, Danish, German, Swedish, Norwegian and Dutch
 
