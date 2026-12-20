@@ -54,7 +54,7 @@ One call from your script opens a minigame and tells you whether the player pass
 
 Each has an easy, medium and hard setting. The web minigames are drawn as real objects with GTA's key bar at the bottom right; the drill, hack and safe use GTA V's native screens.
 
-Available in **English, Danish, German, Swedish, Norwegian and Dutch**.
+Available in **English, Danish, German, Swedish, Norwegian and Dutch**. The text added for the deeper lockpick and the hotwire's engine start is in English only for now.
 
 ## Install
 
@@ -62,7 +62,7 @@ Available in **English, Danish, German, Swedish, Norwegian and Dutch**.
 
 2. Add `ensure dps_minigames` to `server.cfg`, above the scripts that use it.
 
-3. Restart the server and type **`/minigame`** in game. This opens a test menu with every game, all difficulties, the available looks, and **Play all**. Nothing is given or taken.
+3. Restart the server and type **`/minigame`** in game. This opens a test menu with every game, all difficulties, the available looks, and **Play all**. Nothing is given or taken. `/minigame <name> [easy|medium|hard]` plays one game straight away. `/tobtracker [easy|medium|hard]` puts a test tracker on the vehicle you are in, or the nearest one within 10 m; it needs the ace `command.tobtracker`.
 
 The defaults in `config.lua` work as they are. Every setting is documented in [Configuration](https://vega421.github.io/scripts/tobs-minigames/configuration/).
 
