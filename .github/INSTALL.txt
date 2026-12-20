@@ -1,10 +1,10 @@
-tobs_minigames
-==============
+dps_minigames
+=============
 
-1. Put the "tobs_minigames" folder in your resources folder.
-2. Add this line to server.cfg:   ensure tobs_minigames
+1. Put the "dps_minigames" folder in your resources folder. Remove "tobs_minigames" if it is there.
+2. Add this line to server.cfg:   ensure dps_minigames
 3. Restart the server and type /minigame in game to try every minigame.
 
-No framework, database, items or other resources needed. Settings: tobs_minigames/config.lua
+No framework, database, items or other resources needed. Settings: dps_minigames/config.lua
 For script makers: https://vega421.github.io/scripts/tobs-minigames/exports/
 

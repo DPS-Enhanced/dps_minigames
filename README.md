@@ -66,6 +66,8 @@ Available in **English, Danish, German, Swedish, Norwegian and Dutch**. The text
 
 The defaults in `config.lua` work as they are. Every setting is documented in [Configuration](https://vega421.github.io/scripts/tobs-minigames/configuration/).
 
+The DPS settings are not in those docs. They are `deep` for the lockpick, `spark` for the hotwire, and `MG.Style = "dps"`, the DPS Look. They are described above and in the comments in `config.lua`.
+
 ## Use it in your script
 
 ```lua
