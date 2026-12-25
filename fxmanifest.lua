@@ -3,8 +3,8 @@ game "gta5"
 lua54 "yes"
 
 name "dps_minigames"
-author "DPS Enhanced. A build of tobs_minigames by Vega."
-description "Mini games for any script, in the DPS Look: lockpick, hotwire, key filing, tracker sweep, wires, keypad, thermite, fingerprint, lasers, and GTA's drill, hacking laptop and safe. A build of tobs_minigames."
+author "DPS Enhanced"
+description "Mini games for any script, in the DPS Look: lockpick, hotwire, key filing, tracker sweep, wires, keypad, thermite, fingerprint, lasers, and GTA's drill, hacking laptop and safe."
 -- The version of tobs_minigames this is built on.
 version "1.0.0"
 -- The version of the DPS work on top of it.
